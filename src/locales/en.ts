@@ -424,6 +424,8 @@ export default {
     returnToMain: 'Return to main player',
     fullscreen: 'Fullscreen',
     exitFullscreen: 'Exit Fullscreen',
+    cinemaMode: 'Fill the window (T)',
+    exitCinemaMode: 'Exit fill window (T or Esc)',
     play: 'Play',
     pause: 'Pause',
     volume: 'Volume'

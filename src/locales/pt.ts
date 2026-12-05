@@ -424,6 +424,8 @@ export default {
     returnToMain: 'Voltar ao player principal',
     fullscreen: 'Tela Cheia',
     exitFullscreen: 'Sair de Tela Cheia',
+    cinemaMode: 'Preencher a janela (T)',
+    exitCinemaMode: 'Sair do modo janela (T ou Esc)',
     play: 'Reproduzir',
     pause: 'Pausar',
     volume: 'Volume'

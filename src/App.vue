@@ -37,6 +37,7 @@
                 v-if="activeChannel"
                 :channel="activeChannel"
                 :floating="playerFloating"
+                :epg="activeChannelEpg"
                 @close-player="onClosePlayer"
                 @toggle-float="onReturnToStage"
               />
@@ -248,6 +249,14 @@ watch(activeChannel, () => {
   loadActiveChannelEpg();
 });
 
+// Reload "now / next" once the programme on screen is over
+const refreshEpgIfStale = () => {
+  const { current, next } = activeChannelEpg.value;
+  const boundary = current?.stop ?? next?.start;
+  if (boundary && Date.now() >= boundary) loadActiveChannelEpg();
+};
+let epgRefreshTimer: number | undefined;
+
 const formatEpgTime = (timestamp: number) => {
   if (!timestamp) return '';
   const d = new Date(timestamp);
@@ -279,6 +288,7 @@ const onOpenGlobalSearchEvent = () => {
 };
 
 onMounted(async () => {
+  epgRefreshTimer = window.setInterval(refreshEpgIfStale, 30000);
   window.addEventListener('keydown', handleGlobalKeydown);
   window.addEventListener('open-global-search', onOpenGlobalSearchEvent);
   window.addEventListener('playlist-updating', handlePlaylistUpdating);
@@ -338,6 +348,7 @@ onMounted(async () => {
 });
 
 onUnmounted(() => {
+  clearInterval(epgRefreshTimer);
   window.removeEventListener('keydown', handleGlobalKeydown);
   window.removeEventListener('open-global-search', onOpenGlobalSearchEvent);
   window.removeEventListener('playlist-updating', handlePlaylistUpdating);

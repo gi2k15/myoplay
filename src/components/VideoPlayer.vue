@@ -36,6 +36,8 @@
       :class="{
         'player-floating': floating,
         'player-pip': isDocumentPip,
+        'player-cinema': isCinema,
+        'player-cinema--idle': isCinema && !epgShown && !hoverZone,
       }"
       @mousemove="onMouseMove"
       @mouseleave="hideControls"
@@ -182,15 +184,52 @@
         </v-alert>
       </v-card>
 
+      <!-- Cinema mode: programme strip that hides on its own -->
+      <Transition name="fade">
+        <div
+          v-if="epgShown"
+          class="cinema-epg bottom-gradient"
+          :class="{
+            'cinema-epg--raised': bottomBarShown,
+            'cinema-epg--timeline': bottomBarShown && (!isLive || hasLiveDVR),
+          }"
+        >
+          <div class="d-flex align-center ga-4">
+            <v-avatar v-if="channel.logo" size="48" rounded="lg" class="flex-shrink-0">
+              <v-img :src="channel.logo" />
+            </v-avatar>
+            <div class="cinema-epg-main">
+              <div class="text-body-2 cinema-muted text-truncate">{{ channel.name }}</div>
+              <div class="text-h6 font-weight-bold text-truncate">
+                {{ epg?.current?.title || channel.name }}
+              </div>
+              <div v-if="epg?.current" class="d-flex align-center ga-3 text-body-2 cinema-muted cinema-time">
+                <span>{{ formatClock(epg.current.start) }}</span>
+                <v-progress-linear :model-value="epgProgress" height="4" color="primary" class="cinema-progress" />
+                <span>{{ formatClock(epg.current.stop) }}</span>
+              </div>
+            </div>
+            <div v-if="epg?.next" class="cinema-epg-next d-none d-sm-block">
+              <div class="text-body-2 cinema-muted cinema-time">
+                {{ $t('stage.upNext') }} · {{ formatClock(epg.next.start) }}
+              </div>
+              <div class="font-weight-semibold text-truncate">{{ epg.next.title }}</div>
+            </div>
+          </div>
+        </div>
+      </Transition>
+
       <!-- Custom Controls HUD -->
       <Transition name="fade">
         <div
-          v-if="showControls || isPaused || floating"
+          v-if="overlayVisible"
           class="controls-overlay d-flex flex-column justify-space-between"
+          :class="{ 'controls-overlay--cinema': isCinema }"
         >
           <!-- Top Toolbar -->
           <div
             class="d-flex align-center justify-space-between pa-3 top-gradient"
+            :class="{ invisible: isCinema && hoverZone !== 'top' }"
           >
             <div 
               class="d-flex align-center gap-2 min-width-0"
@@ -267,7 +306,7 @@
             @click="togglePlay"
           >
             <v-btn
-              v-if="isPaused && !isBuffering && !isConnecting"
+              v-if="!isCinema && isPaused && !isBuffering && !isConnecting"
               icon="mdi-play"
               color="primary"
               size="x-large"
@@ -278,7 +317,7 @@
           </div>
 
           <!-- Bottom Controls Bar -->
-          <div class="pa-3 bottom-gradient">
+          <div class="pa-3 bottom-gradient" :class="{ invisible: isCinema && !bottomBarShown }">
             <!-- Timeline progress bar (For VOD movies/series or live streams with DVR) -->
             <div v-if="!isLive || hasLiveDVR" class="px-2 mb-2 d-flex align-center gap-2">
               <span class="text-caption text-white">{{
@@ -441,6 +480,17 @@
                   </v-list>
                 </v-menu>
 
+                <!-- Cinema mode: video fills the app window -->
+                <v-btn
+                  v-if="!floating && !isPipActive"
+                  :icon="isCinema ? 'mdi-arrow-collapse-all' : 'mdi-arrow-expand-all'"
+                  variant="text"
+                  color="white"
+                  size="small"
+                  :title="isCinema ? $t('videoPlayer.exitCinemaMode') : $t('videoPlayer.cinemaMode')"
+                  @click="toggleCinema"
+                />
+
                 <!-- Fullscreen (Only if not in PiP) -->
                 <v-btn
                   v-if="!isPipActive"
@@ -476,6 +526,7 @@ import { db, type IPTVChannel } from "@/services/db";
 const props = defineProps<{
   channel: IPTVChannel;
   floating?: boolean;
+  epg?: { current?: any; next?: any };
 }>();
 
 const isElectron = typeof window !== 'undefined' && !!(window as any).electronAPI;
@@ -636,6 +687,75 @@ watch(isAnyMenuOpen, (isOpen) => {
   }
 });
 
+// Cinema mode: the video fills the app window and the interface only shows on demand
+const EPG_TIMEOUT = 5000;
+const isCinema = ref(false);
+// Controls only show while the pointer is over the strip where they sit
+const hoverZone = ref<"top" | "bottom" | null>(null);
+const epgVisible = ref(false);
+const now = ref(Date.now());
+let epgTimeout: number | null = null;
+let clockInterval: number | null = null;
+
+const bottomBarShown = computed(
+  () => hoverZone.value === "bottom" || isAnyMenuOpen.value,
+);
+const epgShown = computed(
+  () => isCinema.value && (epgVisible.value || bottomBarShown.value),
+);
+const overlayVisible = computed(() => {
+  if (isCinema.value) return hoverZone.value !== null || isAnyMenuOpen.value;
+  return showControls.value || isPaused.value || props.floating;
+});
+
+const epgProgress = computed(() => {
+  const cur = props.epg?.current;
+  if (!cur || cur.stop <= cur.start) return 0;
+  return Math.min(100, Math.max(0, ((now.value - cur.start) / (cur.stop - cur.start)) * 100));
+});
+
+const formatClock = (timestamp: number) =>
+  timestamp ? new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
+
+const showEpg = () => {
+  if (!isCinema.value) return;
+  now.value = Date.now();
+  epgVisible.value = true;
+  if (epgTimeout) clearTimeout(epgTimeout);
+  epgTimeout = window.setTimeout(() => (epgVisible.value = false), EPG_TIMEOUT);
+};
+
+const clearCinemaTimers = () => {
+  if (epgTimeout) clearTimeout(epgTimeout);
+  if (clockInterval) clearInterval(clockInterval);
+  epgTimeout = null;
+  clockInterval = null;
+};
+
+const setCinema = (value: boolean) => {
+  isCinema.value = value;
+  hoverZone.value = null;
+  clearCinemaTimers();
+  if (value) {
+    showEpg();
+    clockInterval = window.setInterval(() => (now.value = Date.now()), 30000);
+  } else {
+    epgVisible.value = false;
+    onMouseMove();
+  }
+};
+
+const toggleCinema = () => {
+  if (!isCinema.value && (props.floating || isPipActive.value)) return;
+  setCinema(!isCinema.value);
+};
+
+watch([() => props.channel.id, () => props.epg?.current?.start], showEpg);
+
+watch([() => props.floating, isPipActive], ([floating, pip]) => {
+  if ((floating || pip) && isCinema.value) setCinema(false);
+});
+
 // Reconnection Engine
 const retryCount = ref(0);
 let retryTimeout: number | null = null;
@@ -682,6 +802,8 @@ onMounted(async () => {
 });
 
 onBeforeUnmount(() => {
+  removeHotkeys();
+  clearCinemaTimers();
   destroyPlayer();
   if (retryTimeout) clearTimeout(retryTimeout);
   if (connectionTimeout) clearTimeout(connectionTimeout);
@@ -1261,7 +1383,17 @@ const toggleMute = () => {
 };
 
 // --- CONTROL VISIBILITY HANDLERS (IDLE TIMOUT) ---
-const onMouseMove = () => {
+const onMouseMove = (e?: MouseEvent) => {
+  if (isCinema.value && e) {
+    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    hoverZone.value =
+      e.clientY - rect.top <= 72
+        ? "top"
+        : rect.bottom - e.clientY <= 120
+          ? "bottom"
+          : null;
+    showEpg();
+  }
   showControls.value = true;
   if (controlsTimeout) clearTimeout(controlsTimeout);
 
@@ -1274,6 +1406,7 @@ const onMouseMove = () => {
 };
 
 const hideControls = () => {
+  hoverZone.value = null;
   if (!isPaused.value && !props.floating && !isAnyMenuOpen.value) {
     showControls.value = false;
   }
@@ -1312,6 +1445,23 @@ const handleKeyDown = (e: KeyboardEvent) => {
   }
 
   switch (e.key.toLowerCase()) {
+    case "t":
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      e.preventDefault();
+      toggleCinema();
+      break;
+    case "escape":
+      // Menus and dialogs, and the browser's own fullscreen, handle Escape first
+      if (
+        !isCinema.value ||
+        document.fullscreenElement ||
+        // still in the DOM here even if the same keypress already closed it
+        document.querySelector(".v-overlay--active")
+      ) {
+        return;
+      }
+      setCinema(false);
+      break;
     case " ":
     case "k":
       e.preventDefault();
@@ -1548,6 +1698,75 @@ const onClosePlayer = () => {
   resize: both;
   overflow: hidden;
   pointer-events: auto !important;
+}
+
+/* Cinema mode: above the app layout, below Vuetify menus and dialogs (2000+) */
+.player-cinema {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  z-index: 1999;
+}
+
+.player-cinema--idle {
+  cursor: none;
+}
+
+/* Compound selectors: these must beat the base rules declared further down */
+.controls-overlay.controls-overlay--cinema {
+  background: transparent;
+}
+
+/* Solid bar, so it joins the end of the programme strip gradient without a seam */
+.controls-overlay--cinema .bottom-gradient {
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.invisible {
+  visibility: hidden;
+}
+
+.cinema-epg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 48px 24px 20px;
+  color: #fff;
+}
+
+.cinema-epg.cinema-epg--raised {
+  bottom: 64px;
+  padding-bottom: 8px;
+}
+
+.cinema-epg.cinema-epg--timeline {
+  bottom: 100px;
+}
+
+.cinema-epg-main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cinema-epg-next {
+  flex: 0 1 280px;
+  min-width: 0;
+}
+
+.cinema-muted {
+  opacity: 0.75;
+}
+
+.cinema-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.cinema-progress {
+  max-width: 320px;
 }
 
 .video-poster-overlay,
