@@ -3,7 +3,9 @@
 ## Objetivo
 MyOPlay: player IPTV local (Vue 3 + Vite + Vuetify, empacotado com Electron).
 
-## Feito por último (0.56.0)
+## Feito por último (0.56.1)
+Ícone novo (play escuro sobre verde do tema; fonte em `build/icon.svg`).
+Anterior (0.56.0):
 Modo "preencher a janela" no player (botão na barra ou `T`; `Esc` sai).
 
 ## Decisões
