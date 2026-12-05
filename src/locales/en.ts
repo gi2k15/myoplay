@@ -24,8 +24,6 @@ export default {
     recent: 'Recent'
   },
   stage: {
-    emptyTitle: 'Nothing playing',
-    emptyDesc: 'Pick a channel, movie or series to start.',
     upNext: 'Up next',
     minutesLeft: '{n} min left',
     channelGuide: 'Channel guide',

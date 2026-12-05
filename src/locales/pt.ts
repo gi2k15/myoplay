@@ -24,8 +24,6 @@ export default {
     recent: 'Recentes'
   },
   stage: {
-    emptyTitle: 'Nada tocando',
-    emptyDesc: 'Escolha um canal, filme ou série para começar.',
     upNext: 'A seguir',
     minutesLeft: 'faltam {n} min',
     channelGuide: 'Guia do canal',

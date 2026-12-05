@@ -23,7 +23,7 @@
         class="app-shell"
         :class="{ 'app-shell--mobile': $vuetify.display.mobile, 'app-shell--expanded': catalogExpanded }"
       >
-        <!-- Stage: the player always comes first -->
+        <!-- Stage: the player comes first while something is playing -->
         <main class="stage" :class="{ 'stage--guide': currentPage === 'epg', 'stage--page': !isStagePage }">
           <div v-if="!hasPlaylists && currentPage === 'settings'" class="mb-4">
             <v-btn prepend-icon="mdi-arrow-left" variant="outlined" @click="currentPage = 'playlists'">
@@ -31,21 +31,15 @@
             </v-btn>
           </div>
 
-          <div v-if="activeChannel || isStagePage" class="stage-top">
-            <div class="stage-player" :class="{ 'stage-player--floating': playerFloating }">
+          <div v-if="activeChannel || (currentPage === 'epg' && guideSelection)" class="stage-top">
+            <div v-if="activeChannel" class="stage-player" :class="{ 'stage-player--floating': playerFloating }">
               <VideoPlayer
-                v-if="activeChannel"
                 :channel="activeChannel"
                 :floating="playerFloating"
                 :epg="activeChannelEpg"
                 @close-player="onClosePlayer"
                 @toggle-float="onReturnToStage"
               />
-              <div v-else class="stage-empty">
-                <v-icon size="40" color="medium-emphasis">mdi-play-circle-outline</v-icon>
-                <div class="text-h6 font-weight-bold">{{ $t('stage.emptyTitle') }}</div>
-                <div class="text-body-2 text-medium-emphasis">{{ $t('stage.emptyDesc') }}</div>
-              </div>
             </div>
 
             <!-- Guide: selected programme sits beside the player -->
@@ -121,6 +115,7 @@
             :type="browserType"
             :active-channel-id="activeChannel?.id"
             :expanded="catalogExpanded"
+            :can-toggle-expand="!!activeChannel"
             @play-stream="onPlayStream"
             @toggle-expand="panelExpanded = !panelExpanded"
           />
@@ -225,9 +220,11 @@ const handlePlaylistUpdateFailed = (e: Event) => {
 
 // Global Video Player States
 const activeChannel = ref<IPTVChannel | null>(null);
-// The catalog can take over the screen while browsing; the video keeps going as a mini player
+// The catalog takes over the screen while nothing is playing, or on demand (video goes to a mini player)
 const panelExpanded = ref(false);
-const catalogExpanded = computed(() => panelExpanded.value && isBrowsePage.value && !mobile.value);
+const catalogExpanded = computed(() =>
+  isBrowsePage.value && !mobile.value && (!activeChannel.value || panelExpanded.value)
+);
 
 // Outside the stage pages (settings, playlists) and while the catalog is expanded the player floats
 const playerFloating = computed(() => !isStagePage.value || catalogExpanded.value);
@@ -561,20 +558,6 @@ html, body {
   overflow: visible;
 }
 
-.stage-empty {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  text-align: center;
-  padding: 24px;
-  background: rgb(var(--v-theme-surface));
-  border: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
-  border-radius: 16px;
-}
-
 .guide-detail {
   flex: 1 1 320px;
   min-width: 0;
@@ -610,8 +593,7 @@ html, body {
   overflow: visible;
 }
 
-.app-shell--expanded .stage > :not(.stage-top),
-.app-shell--expanded .stage-empty {
+.app-shell--expanded .stage > :not(.stage-top) {
   display: none;
 }
 

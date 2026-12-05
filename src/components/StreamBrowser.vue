@@ -36,7 +36,7 @@
         <span class="text-body-2 text-medium-emphasis tabular">{{ filteredChannels.length.toLocaleString() }}</span>
         <v-spacer />
         <v-btn
-          v-if="!mobile"
+          v-if="!mobile && canToggleExpand"
           :icon="expanded ? 'mdi-arrow-collapse-right' : 'mdi-arrow-expand-left'"
           variant="text"
           size="small"
@@ -259,6 +259,7 @@ const props = defineProps<{
   type: 'live' | 'movie' | 'series' | 'favorites';
   activeChannelId?: string;
   expanded?: boolean;
+  canToggleExpand?: boolean;
 }>();
 
 // Emits
