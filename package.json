@@ -3,8 +3,8 @@
   "desktopName": "myoplay.desktop",
   "private": true,
   "type": "module",
-  "version": "0.57.1",
-  "description": "Local IPTV Player built with Vue 3 and Electron",
+  "version": "0.57.2",
+  "description": "Seu canal favorito, sem o cabo: IPTV no desktop com guia de programação e pipoca liberada.",
   "author": "Bruno <dantas.bs@gmail.com>",
   "license": "GPL-3.0-or-later",
   "main": "dist-electron/main.js",
@@ -23,6 +23,7 @@
     "electron:build:win-linux": "pnpm build && node scripts/build-electron.js && electron-builder -wl",
     "electron:build:win": "pnpm build && node scripts/build-electron.js && electron-builder --win",
     "electron:build:linux": "pnpm build && node scripts/build-electron.js && electron-builder --linux",
+    "install:linux": "bash scripts/install-linux.sh",
     "electron:release": "pnpm build && node scripts/build-electron.js && electron-builder --publish always"
   },
   "dependencies": {
@@ -50,7 +51,7 @@
   },
   "build": {
     "appId": "com.myoplay.app",
-    "productName": "MyOPlay",
+    "productName": "MyoPlay",
     "releaseInfo": {
       "releaseNotesFile": "release-notes.md"
     },
