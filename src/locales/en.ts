@@ -25,6 +25,7 @@ export default {
   },
   stage: {
     upNext: 'Up next',
+    schedule: 'Schedule',
     minutesLeft: '{n} min left',
     channelGuide: 'Channel guide',
     continueWatching: 'Continue watching',
@@ -370,6 +371,7 @@ export default {
     }
   },
   tvGuide: {
+    back: 'Back',
     now: 'Now',
     earlier: 'Earlier',
     later: 'Later',

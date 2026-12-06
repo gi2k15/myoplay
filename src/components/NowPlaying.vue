@@ -39,13 +39,13 @@
       </v-btn>
     </div>
 
-    <div v-if="epg?.next" class="mt-6">
-      <h2 class="section-label mb-3">{{ $t('stage.upNext') }}</h2>
-      <v-card class="pa-4 next-card" rounded="lg">
-        <div class="text-body-2 text-medium-emphasis tabular">
-          {{ formatTime(epg.next.start) }} – {{ formatTime(epg.next.stop) }}
+    <div v-if="upcoming.length" class="mt-6">
+      <h2 class="section-label mb-3">{{ $t('stage.schedule') }}</h2>
+      <v-card rounded="lg" class="schedule-list">
+        <div v-for="p in upcoming" :key="p.id ?? p.start" class="schedule-item">
+          <span class="schedule-time tabular">{{ formatTime(p.start) }}</span>
+          <span class="text-truncate font-weight-semibold">{{ p.title }}</span>
         </div>
-        <div class="font-weight-semibold text-truncate">{{ epg.next.title }}</div>
       </v-card>
     </div>
   </section>
@@ -61,6 +61,7 @@ const { t } = useI18n();
 const props = defineProps<{
   channel: IPTVChannel;
   epg?: { current?: any; next?: any };
+  schedule?: any[];
 }>();
 
 defineEmits<{ (e: 'open-guide'): void }>();
@@ -74,6 +75,12 @@ onUnmounted(() => clearInterval(timer));
 const categoryLabel = computed(() =>
   props.channel.category === 'Sem Categoria' ? t('common.noCategory') : props.channel.category
 );
+
+// Programmes after the one on air, capped to keep the stage compact
+const upcoming = computed(() => {
+  const curStart = props.epg?.current?.start;
+  return (props.schedule || []).filter(p => p.start !== curStart && p.start >= (curStart ?? 0)).slice(0, 12);
+});
 
 const description = computed(() => props.epg?.current?.desc || props.channel.plot || '');
 
@@ -138,8 +145,28 @@ const formatTime = (timestamp: number) =>
   overflow: hidden;
 }
 
-.next-card {
-  max-width: 360px;
+.schedule-list {
+  max-width: 560px;
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(var(--v-border-color), 0.06);
+}
+
+.schedule-item:last-child {
+  border-bottom: 0;
+}
+
+.schedule-time {
+  flex: 0 0 48px;
+  font-size: 13px;
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 
 @media (max-width: 600px) {

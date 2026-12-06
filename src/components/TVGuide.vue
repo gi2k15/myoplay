@@ -2,6 +2,7 @@
 <template>
   <v-card class="guide" :aria-label="$t('tvGuide.title')">
     <div class="guide-head">
+      <v-btn icon="mdi-arrow-left" variant="text" size="small" :aria-label="$t('tvGuide.back')" @click="emit('close')" />
       <h2 class="guide-title">{{ $t('nav.guide') }}</h2>
       <div class="d-flex ga-1">
         <v-btn icon="mdi-chevron-left" variant="text" size="small" :aria-label="$t('tvGuide.earlier')" @click="offsetHours -= 3" />
@@ -83,10 +84,12 @@ import { guideBlock } from '@/utils/epgGrid';
 
 const props = defineProps<{
   playlistId: number;
+  focusTvgId?: string;
 }>();
 
 const emit = defineEmits<{
   (e: 'play-stream', ch: IPTVChannel): void;
+  (e: 'close'): void;
   (e: 'select-programme', sel: { channel: IPTVChannel; programme: EPGProgram }): void;
 }>();
 
@@ -148,8 +151,11 @@ const loadGuideData = async () => {
     const channels = list.filter(ch => !!ch.tvgId && ch.type === 'live');
     const currentShows = await db.getCurrentProgrammes();
 
-    // Channels with a live show first, then alphabetically
+    // The channel being watched first, then those with a live show, then alphabetically
     channels.sort((a, b) => {
+      const focusA = a.tvgId === props.focusTvgId;
+      const focusB = b.tvgId === props.focusTvgId;
+      if (focusA !== focusB) return focusA ? -1 : 1;
       const hasA = !!currentShows[a.tvgId!];
       const hasB = !!currentShows[b.tvgId!];
       if (hasA !== hasB) return hasA ? -1 : 1;
@@ -181,7 +187,7 @@ watch(visibleChannels, (channels) => {
     schedules.value[id] = [];
     db.getEpgForChannel(id).then((events) => {
       schedules.value[id] = events;
-      if (selectedId.value === null) {
+      if (selectedId.value === null && (!props.focusTvgId || id === props.focusTvgId)) {
         const live = events.find(p => now.value >= p.start && now.value <= p.stop);
         if (live) select(ch, live);
       }

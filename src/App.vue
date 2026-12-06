@@ -67,6 +67,7 @@
             v-if="isBrowsePage && activeChannel"
             :channel="activeChannel"
             :epg="activeChannelEpg"
+            :schedule="activeChannelSchedule"
             @open-guide="currentPage = 'epg'"
           />
 
@@ -95,8 +96,10 @@
           <TVGuide
             v-if="currentPage === 'epg' && activePlaylistId"
             :playlist-id="activePlaylistId"
+            :focus-tvg-id="activeChannel?.tvgId"
             @play-stream="onPlayStream"
             @select-programme="guideSelection = $event"
+            @close="closeGuide"
           />
 
           <component
@@ -167,9 +170,14 @@ const isStagePage = computed(() => isBrowsePage.value || (hasPlaylists.value && 
 
 // Panel keeps the last browse type so visiting the guide does not reload it
 const browserType = ref<BrowseType>('live');
-watch(currentPage, (page) => {
+// Page to return to when leaving the guide
+const guideReturnPage = ref('live');
+watch(currentPage, (page, prev) => {
   if (BROWSE_PAGES.includes(page)) browserType.value = page as BrowseType;
+  if (page === 'epg' && prev !== 'epg') guideReturnPage.value = prev && prev !== 'settings' ? prev : 'live';
+  if (prev === 'epg' && page !== 'epg') guideSelection.value = null;
 });
+const closeGuide = () => { currentPage.value = guideReturnPage.value; };
 
 const guideSelection = ref<{ channel: IPTVChannel; programme: EPGProgram } | null>(null);
 const activePlaylistId = ref<number | null>(null);
@@ -229,13 +237,21 @@ const catalogExpanded = computed(() =>
 // Outside the stage pages (settings, playlists) and while the catalog is expanded the player floats
 const playerFloating = computed(() => !isStagePage.value || catalogExpanded.value);
 const activeChannelEpg = ref<{ current?: any; next?: any }>({});
+const activeChannelSchedule = ref<EPGProgram[]>([]);
 
 const loadActiveChannelEpg = async () => {
   activeChannelEpg.value = {};
+  activeChannelSchedule.value = [];
   if (activeChannel.value && activeChannel.value.tvgId) {
     try {
-      const epg = await db.getCurrentAndNextProgramme(activeChannel.value.tvgId);
-      activeChannelEpg.value = epg;
+      const tvgId = activeChannel.value.tvgId;
+      const programmes = await db.getEpgForChannel(tvgId);
+      const now = Date.now();
+      const upcoming = programmes.filter(p => p.stop > now);
+      const [current, next] = upcoming[0] && upcoming[0].start <= now ? [upcoming[0], upcoming[1]] : [undefined, upcoming[0]];
+      if (activeChannel.value?.tvgId !== tvgId) return;
+      activeChannelEpg.value = { current, next };
+      activeChannelSchedule.value = upcoming;
     } catch (e) {
       console.error('Error loading active channel EPG:', e);
     }
