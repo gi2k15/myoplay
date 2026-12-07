@@ -9,8 +9,8 @@
 
       <div class="flex-grow-1 min-w-0 d-flex flex-column ga-2">
         <div class="meta-line">
-          <span class="text-high-emphasis font-weight-semibold text-truncate">{{ channel.name }}</span>
-          <template v-if="categoryLabel"><span>·</span><span class="text-truncate">{{ categoryLabel }}</span></template>
+          <MarqueeText class="text-high-emphasis font-weight-semibold" :text="channel.name" />
+          <template v-if="categoryLabel"><span>·</span><MarqueeText :text="categoryLabel" /></template>
           <template v-if="channel.year"><span>·</span><span>{{ channel.year }}</span></template>
           <template v-if="channel.rating"><span>·</span><span>★ {{ channel.rating }}</span></template>
         </div>
@@ -44,7 +44,7 @@
       <v-card rounded="lg" class="schedule-list">
         <div v-for="p in upcoming" :key="p.id ?? p.start" class="schedule-item">
           <span class="schedule-time tabular">{{ formatTime(p.start) }}</span>
-          <span class="text-truncate font-weight-semibold">{{ p.title }}</span>
+          <MarqueeText class="font-weight-semibold" :text="p.title" />
         </div>
       </v-card>
     </div>
@@ -52,6 +52,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { computed, ref, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { IPTVChannel } from '@/services/db';

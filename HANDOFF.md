@@ -3,11 +3,12 @@
 ## Objetivo
 MyOPlay: player IPTV local (Vue 3 + Vite + Vuetify, empacotado com Electron).
 
-## Feito por último (0.57.0)
-O player só aparece com algo tocando. Sem reprodução, o catálogo ocupa a tela inteira (desktop).
-Anterior (0.56.0): modo "preencher a janela" no player (botão na barra ou `T`; `Esc` sai).
+## Feito por último (0.58.0)
+Marquee (vai e volta) em títulos de mídias e categorias que seriam cortados com elipses (`MarqueeText.vue`).
+Anterior (0.57.0): o player só aparece com algo tocando.
 
 ## Decisões
+- Marquee anima sempre que o texto não cabe (não só no hover); com "reduzir movimento" ficam as elipses. Títulos multilinha não mudam.
 - Sem reprodução: `catalogExpanded` é automático e o botão de expandir/recolher fica oculto; no mobile só o quadro vazio sumiu (mantém "Continuar assistindo").
 - Só CSS (`position: fixed`) sobre o player; o vídeo não é movido no DOM.
 - Faixa de EPG aparece ao entrar, trocar de canal/programa e mexer o mouse; some após 5 s.

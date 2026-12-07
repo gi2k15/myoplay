@@ -21,7 +21,7 @@
           class="cat-item"
           @click="selectCategory(cat.value)"
         >
-          <v-list-item-title>{{ cat.label }}</v-list-item-title>
+          <v-list-item-title><MarqueeText :text="cat.label" /></v-list-item-title>
           <template v-slot:append>
             <span class="cat-count tabular">{{ cat.count.toLocaleString() }}</span>
           </template>
@@ -65,8 +65,14 @@
           class="cat-select"
           @update:model-value="(v: string | null) => selectCategory(v || 'all')"
         >
+          <template v-slot:selection="{ item }">
+            <MarqueeText :text="item.label" />
+          </template>
           <template v-slot:item="{ props: itemProps, item }">
             <v-list-item v-bind="itemProps">
+              <template v-slot:title>
+                <MarqueeText :text="item.label" />
+              </template>
               <template v-slot:append>
                 <span class="cat-count tabular">{{ item.count.toLocaleString() }}</span>
               </template>
@@ -145,9 +151,9 @@
             </v-avatar>
           </template>
 
-          <v-list-item-title class="font-weight-semibold">{{ ch.name }}</v-list-item-title>
+          <v-list-item-title class="font-weight-semibold"><MarqueeText :text="ch.name" /></v-list-item-title>
           <v-list-item-subtitle class="mt-1">
-            {{ epgData[ch.tvgId || '']?.current?.title || ch.category }}
+            <MarqueeText :text="epgData[ch.tvgId || '']?.current?.title || ch.category" />
           </v-list-item-subtitle>
           <v-progress-linear
             v-if="epgData[ch.tvgId || '']?.current"
@@ -201,12 +207,12 @@
               @click.stop="toggleFavorite(ch.id)"
             />
           </div>
-          <div class="poster-title" :title="ch.name">{{ ch.name }}</div>
+          <div class="poster-title"><MarqueeText :text="ch.name" /></div>
           <div class="poster-meta">
             <template v-if="ch.year">{{ ch.year }}</template>
             <template v-if="ch.year && ch.rating"> · </template>
             <template v-if="ch.rating">★ {{ ch.rating }}</template>
-            <template v-if="!ch.year && !ch.rating">{{ ch.category }}</template>
+            <MarqueeText v-if="!ch.year && !ch.rating" :text="ch.category" />
           </div>
         </div>
       </div>
@@ -243,6 +249,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { getDataProxy } from "@/utils/proxy";
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -865,6 +872,10 @@ const playMovie = (movie: IPTVChannel) => {
 }
 
 /* Expanded catalog */
+.cat-item .cat-count {
+  margin-left: 8px;
+}
+
 .cat-col {
   flex: 0 0 280px;
   min-height: 0;

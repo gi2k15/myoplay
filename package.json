@@ -3,7 +3,7 @@
   "desktopName": "myoplay.desktop",
   "private": true,
   "type": "module",
-  "version": "0.57.2",
+  "version": "0.58.0",
   "description": "Seu canal favorito, sem o cabo: IPTV no desktop com guia de programação e pipoca liberada.",
   "author": "Bruno <dantas.bs@gmail.com>",
   "license": "GPL-3.0-or-later",

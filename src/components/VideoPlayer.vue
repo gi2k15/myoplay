@@ -199,9 +199,9 @@
               <v-img :src="channel.logo" />
             </v-avatar>
             <div class="cinema-epg-main">
-              <div class="text-body-2 cinema-muted text-truncate">{{ channel.name }}</div>
-              <div class="text-h6 font-weight-bold text-truncate">
-                {{ epg?.current?.title || channel.name }}
+              <div class="text-body-2 cinema-muted"><MarqueeText :text="channel.name" /></div>
+              <div class="text-h6 font-weight-bold">
+                <MarqueeText :text="epg?.current?.title || channel.name" />
               </div>
               <div v-if="epg?.current" class="d-flex align-center ga-3 text-body-2 cinema-muted cinema-time">
                 <span>{{ formatClock(epg.current.start) }}</span>
@@ -213,7 +213,7 @@
               <div class="text-body-2 cinema-muted cinema-time">
                 {{ $t('stage.upNext') }} · {{ formatClock(epg.next.start) }}
               </div>
-              <div class="font-weight-semibold text-truncate">{{ epg.next.title }}</div>
+              <div class="font-weight-semibold"><MarqueeText :text="epg.next.title" /></div>
             </div>
           </div>
         </div>
@@ -245,10 +245,10 @@
                 <v-img :src="channel.logo" />
               </v-avatar>
               <div
-                class="text-subtitle-2 font-weight-bold text-truncate text-glow-small"
+                class="text-subtitle-2 font-weight-bold text-glow-small min-width-0"
                 style="max-width: 250px"
               >
-                {{ channel.name }}
+                <MarqueeText :text="channel.name" />
               </div>
             </div>
 
@@ -517,6 +517,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import Hls from "hls.js";

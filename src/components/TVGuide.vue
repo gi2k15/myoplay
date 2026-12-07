@@ -50,7 +50,7 @@
               <v-img v-if="ch.logo" :src="ch.logo" />
               <v-icon v-else size="16" color="medium-emphasis">mdi-television-classic</v-icon>
             </v-avatar>
-            <span class="text-truncate">{{ ch.name }}</span>
+            <MarqueeText :text="ch.name" />
           </button>
           <div class="track">
             <button
@@ -63,7 +63,7 @@
               @click="select(ch, b.prog)"
               @dblclick="emit('play-stream', ch)"
             >
-              {{ b.prog.title }}
+              <MarqueeText :text="b.prog.title" />
             </button>
             <span v-if="schedules[ch.tvgId!] && rowBlocks(ch).length === 0" class="no-guide">
               {{ $t('tvGuide.noGuide') }}
@@ -78,6 +78,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { db, type IPTVChannel, type EPGProgram } from '@/services/db';
 import { guideBlock } from '@/utils/epgGrid';

@@ -86,8 +86,8 @@
                   <v-icon v-else size="20">mdi-play-circle-outline</v-icon>
                 </v-avatar>
                 <div class="min-w-0">
-                  <div class="font-weight-semibold text-truncate">{{ stream.name }}</div>
-                  <div class="text-body-2 text-medium-emphasis text-truncate">{{ stream.category }}</div>
+                  <div class="font-weight-semibold"><MarqueeText :text="stream.name" /></div>
+                  <div class="text-body-2 text-medium-emphasis"><MarqueeText :text="stream.category" /></div>
                 </div>
               </v-card>
             </div>
@@ -137,6 +137,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { LOCAL_PROXY_URL } from "@/utils/proxy";
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from 'vue-i18n';

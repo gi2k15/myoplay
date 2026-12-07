@@ -80,7 +80,7 @@
               <template v-slot:prepend>
                 <span class="ep-num tabular">{{ ep.episodeNum }}</span>
               </template>
-              <v-list-item-title class="font-weight-semibold">{{ ep.title }}</v-list-item-title>
+              <v-list-item-title class="font-weight-semibold"><MarqueeText :text="ep.title" /></v-list-item-title>
               <v-list-item-subtitle v-if="ep.plot">{{ ep.plot }}</v-list-item-subtitle>
               <template v-slot:append>
                 <span v-if="ep.duration" class="ep-duration tabular">{{ ep.duration }}</span>
@@ -95,6 +95,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { computed, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import type { IPTVChannel } from '@/services/db';

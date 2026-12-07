@@ -146,10 +146,14 @@
                 v-for="ch in shown.live"
                 :key="ch.id"
                 class="live-row"
-                :title="ch.name"
-                :subtitle="ch.category"
                 @click="playChannel(ch)"
               >
+                <template v-slot:title>
+                  <MarqueeText :text="ch.name" />
+                </template>
+                <template v-slot:subtitle>
+                  <MarqueeText :text="ch.category" />
+                </template>
                 <template v-slot:prepend>
                   <v-avatar size="40" rounded="lg" color="surface-light" class="border">
                     <v-img v-if="ch.logo" :src="ch.logo" />
@@ -184,12 +188,12 @@
                     <v-icon size="32" color="medium-emphasis">{{ group.type === 'movie' ? 'mdi-movie-open-outline' : 'mdi-layers-outline' }}</v-icon>
                   </div>
                 </div>
-                <div class="poster-title" :title="item.name">{{ item.name }}</div>
+                <div class="poster-title"><MarqueeText :text="item.name" /></div>
                 <div class="poster-meta">
                   <template v-if="item.year">{{ item.year }}</template>
                   <template v-if="item.year && Number(item.rating) > 0"> · </template>
                   <template v-if="Number(item.rating) > 0">★ {{ item.rating }}</template>
-                  <template v-if="!item.year && !(Number(item.rating) > 0)">{{ item.category }}</template>
+                  <MarqueeText v-if="!item.year && !(Number(item.rating) > 0)" :text="item.category" />
                 </div>
               </div>
             </div>
@@ -236,6 +240,7 @@
 </template>
 
 <script lang="ts" setup>
+import MarqueeText from '@/components/MarqueeText.vue';
 import { ref, computed, watch, nextTick, onMounted } from 'vue';
 import { db, type IPTVChannel, type GlobalSearchResults } from '@/services/db';
 import { XtreamClient, type XtreamEpisode } from '@/services/xtreamClient';
