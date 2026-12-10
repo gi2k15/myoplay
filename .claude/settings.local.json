@@ -1,0 +1,13 @@
+{
+  "enabledPlugins": {
+    "firebase@claude-plugins-official": false,
+    "vercel@claude-plugins-official": false,
+    "claude-code-setup@claude-plugins-official": false
+  },
+  "syncClaudeAiPlugins": false,
+  "deniedMcpServers": [
+    {
+      "serverName": "rea"
+    }
+  ]
+}
