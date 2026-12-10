@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "playwright-brave": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest",
+        "--executable-path",
+        "/usr/bin/brave"
+      ]
+    }
+  }
+}
